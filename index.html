@@ -697,79 +697,83 @@
     .brand-title { font-size: 20px; }
     .pitch-card { padding: 6px 4px; }
     .pitch-stage {
-      aspect-ratio: 3 / 4.2;
-      min-height: 490px;
+      aspect-ratio: 10 / 11;
+      min-height: 560px;
+      max-height: 640px;
     }
-    .player-node { width: 62px; }
+    .player-node {
+      width: clamp(64px, 18.6vw, 96px);
+    }
     .player-node .avatar-wrap,
     .player-node .avatar-ring {
-      width: 36px;
-      height: 36px;
+      width: clamp(44px, 12.8vw, 58px);
+      height: clamp(44px, 12.8vw, 58px);
     }
     .player-node .avatar-ring {
-      border-width: 2px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28), 0 0 0 1.5px #ffffff;
+      border-width: 2.5px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3), 0 0 0 1.5px #ffffff;
     }
     .player-node .name-plate {
       min-width: 0;
       width: 100%;
-      max-width: 62px;
-      margin-top: 2px;
-      padding: 2px 3px;
-      border-left-width: 2px;
-      border-radius: 4px;
+      max-width: 100%;
+      margin-top: 3px;
+      padding: 2.5px 4px;
+      border-left-width: 2.5px;
+      border-radius: 5px;
       overflow: hidden;
     }
     .player-node .player-name {
-      font-size: 8.5px;
+      font-size: 9.5px;
       line-height: 1.15;
     }
     .player-node .player-club {
-      font-size: 7.5px;
+      font-size: 8.5px;
       line-height: 1.15;
     }
     .player-node .mini-btn {
-      width: 15px;
-      height: 15px;
-      font-size: 8px;
+      width: 17px;
+      height: 17px;
+      font-size: 9px;
       border-width: 1px;
     }
     .player-node .lock-btn { top: -3px; left: -4px; }
     .player-node .info-btn { top: -3px; right: -4px; }
     .player-node .pos-alert {
-      font-size: 7px;
-      padding: 1px 3px;
+      font-size: 7.5px;
+      padding: 1px 4px;
       bottom: -3px;
       right: -5px;
       border-width: 1px;
     }
+
+    /* 5人以上並びの列だけ少しコンパクトにして重なり防止 */
+    .player-node.row-5plus {
+      width: clamp(52px, 15vw, 76px);
+    }
+    .player-node.row-5plus .avatar-wrap,
+    .player-node.row-5plus .avatar-ring {
+      width: clamp(38px, 10.8vw, 50px);
+      height: clamp(38px, 10.8vw, 50px);
+    }
+    .player-node.row-5plus .name-plate {
+      padding: 2px 3px;
+    }
+    .player-node.row-5plus .player-name { font-size: 8.5px; }
+    .player-node.row-5plus .player-club { font-size: 7.5px; }
+    .player-node.row-5plus .mini-btn {
+      width: 15px;
+      height: 15px;
+      font-size: 8px;
+    }
   }
 
-  /* スマホ幅（〜430px）：3-5-2等の横5人並びでも被らないサイズ */
-  @media (max-width: 430px) {
+  @media (max-width: 480px) {
     .pitch-stage {
-      aspect-ratio: 3 / 4.2;
-      min-height: 470px;
+      aspect-ratio: 3 / 4.4;
+      min-height: 560px;
+      max-height: 620px;
     }
-    .player-node { width: 52px; }
-    .player-node .avatar-wrap,
-    .player-node .avatar-ring {
-      width: 32px;
-      height: 32px;
-    }
-    .player-node .name-plate {
-      max-width: 52px;
-      padding: 1.5px 2px;
-    }
-    .player-node .player-name { font-size: 7.5px; }
-    .player-node .player-club { font-size: 6.5px; }
-    .player-node .mini-btn {
-      width: 14px;
-      height: 14px;
-      font-size: 7.5px;
-    }
-    .player-node .lock-btn { top: -2px; left: -4px; }
-    .player-node .info-btn { top: -2px; right: -4px; }
   }
 </style>
 </head>
@@ -1016,12 +1020,12 @@ function buildSlotCoords(formation) {
       if (n >= 4 && (i === 0 || i === n - 1)) {
         yAdj += (line.role === "DF" ? -2.2 : -1.5);
       }
-      slots.push({ role: line.role, x, y: yAdj, playerId: null });
+      slots.push({ role: line.role, x, y: yAdj, playerId: null, lineCount: n });
     }
   });
 
   // GK slot (always index 10)
-  slots.push({ role: "GK", x: 50, y: 87.5, playerId: null });
+  slots.push({ role: "GK", x: 50, y: 87.5, playerId: null, lineCount: 1 });
   return slots;
 }
 
@@ -1261,7 +1265,7 @@ function render(animate = false) {
     const isEmergencyGk = (slot.role === "GK" && p.pos !== "GK") || (slot.role !== "GK" && p.pos === "GK");
 
     const node = document.createElement("div");
-    node.className = "player-node" + (isSelected ? " selected" : "") + (animate ? " anim-pop" : "");
+    node.className = "player-node" + (slot.lineCount >= 5 ? " row-5plus" : "") + (isSelected ? " selected" : "") + (animate ? " anim-pop" : "");
     node.style.left = `${slot.x}%`;
     node.style.top = `${slot.y}%`;
     node.style.setProperty("--club-color", p.color);
