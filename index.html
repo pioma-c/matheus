@@ -1346,18 +1346,16 @@ function showToast(msg) {
 
 function buildShareText() {
   const form = getActiveFormation();
-  const byRole = (role) => state.slots.filter(s => s.role === role).map(s => {
-    const p = playerMap[s.playerId];
-    return `${p.name}(${p.clubShort})`;
-  });
-  const lines = [`【マテウス シャッフラー】フォーメーション：${form.label}`];
+  const formatPlayer = (p) => `${p.nameShort}(${p.clubShort})`;
+  const byRole = (role) => state.slots.filter(s => s.role === role).map(s => formatPlayer(playerMap[s.playerId]));
+  const lines = [`【マテウス シャッフラー】${form.label}`];
   const gk = playerMap[state.slots[10].playerId];
-  lines.push(`GK：${gk.name}(${gk.clubShort})`);
+  lines.push(`GK：${formatPlayer(gk)}`);
   ["DF", "MF", "OMF", "FW"].forEach(r => {
     const arr = byRole(r);
     if (arr.length) lines.push(`${r}：${arr.join(" / ")}`);
   });
-  lines.push(`控え：${state.reserves.map(id => `${playerMap[id].name}(${playerMap[id].clubShort})`).join(" / ")}`);
+  lines.push(`控え：${state.reserves.map(id => formatPlayer(playerMap[id])).join(" / ")}`);
   lines.push("#マテウスシャッフラー #Jリーグ");
   return lines.join("\n");
 }
